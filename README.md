@@ -47,9 +47,7 @@ cmake --build build -j4
 ./build/SolarExplorer3D
 ```
 
-The first configure downloads GLFW and GLM, so it needs internet.
-
-## Build on Windows (Visual Studio 2022)
+### 2. Install Dependencies (Ubuntu)
 
 1. Install Visual Studio 2022 with the "Desktop development with C++" workload (it includes CMake), and Git.
 2. Open a "x64 Native Tools Command Prompt for VS 2022" in the project folder and run:
@@ -80,14 +78,68 @@ docs/TASKS.md         who owns what
 
 | File | Responsibility |
 |---|---|
-| `main.cpp` | window, input callbacks, main loop |
-| `Camera` | orbit camera, view and projection matrices |
-| `Shader`, `Mesh` | shader loading, sphere mesh |
-| `Planet.h`, `SolarSystem` | body data, orbit update, parent-child transforms |
-| `Renderer` | draws the scene |
+| `SPACE` | Pause / Resume simulation |
+| `+` | Increase simulation speed |
+| `-` | Decrease simulation speed |
+| `R` | Reset simulation |
+| `O` | Toggle orbital paths |
+| `L` | Toggle lighting |
+| `T` | Toggle textures |
+| `1–8` | Select a planet |
+| `F` | Toggle camera follow mode |
+| Mouse Drag | Rotate camera |
+| Mouse Wheel | Zoom in / out |
+| `ESC` | Exit application |
+
+*Final key bindings will be documented according to the implemented controls.*
+
+---
+
+## 📚 Computer Graphics Concepts Demonstrated
+
+This project demonstrates the following fundamental concepts:
+
+1. **3D Modeling:** Creating celestial bodies using geometric primitives.
+2. **Translation:** Positioning planets at different orbital distances.
+3. **Rotation:** Simulating planetary axial rotation and revolution.
+4. **Scaling:** Representing celestial bodies with different visual sizes.
+5. **Hierarchical Modeling:** Making the Moon orbit Earth while Earth orbits the Sun.
+6. **Perspective Projection:** Creating a realistic 3D viewing experience.
+7. **Lighting and Materials:** Simulating illumination from the Sun.
+8. **Texture Mapping:** Applying surface textures to planetary models.
+9. **Depth Testing:** Managing visibility and object positioning in 3D space.
+10. **Animation:** Creating continuous movement through time-based updates.
+11. **Double Buffering:** Providing smooth rendering.
+12. **User Interaction:** Implementing keyboard and mouse controls.
+
+## 🎯 Project Scope
+
+The simulation uses visually scaled planetary sizes and orbital distances to ensure that celestial bodies remain visible and understandable.
+
+The primary focus is demonstrating Computer Graphics concepts through an interactive educational application rather than reproducing the exact physical scale of the solar system.
+
+Advanced features may be introduced as development progresses.
+
+## 📖 References
+
+- [OpenGL Documentation](https://www.opengl.org/documentation/)
+- [FreeGLUT Documentation](https://freeglut.sourceforge.net/)
+- [LearnOpenGL](https://learnopengl.com/)
+- [NASA Solar System Exploration](https://science.nasa.gov/solar-system/)
+- [Solar System Scope – Planetary Textures](https://solarsystemscope.com/textures/)
+
+External code and visual assets will be acknowledged according to their respective licenses.
+
+---
+
+## 📌 Project Status
+
+**Development Status:** Planning / Initial Development
+
+This project is being developed as a group Computer Graphics mini project.
+
+Further implementation details, screenshots, and documentation will be added as development progresses.
 
 ## Troubleshooting
 
-- "Failed to find wayland-scanner": the build uses X11 by default, so pull the latest `CMakeLists.txt`. Wayland desktops still work through XWayland.
-- Black window or shader errors: your graphics driver must support OpenGL 3.3. Update the driver.
-- Shaders not found: run the program from the build folder, or rebuild so `assets/` is copied.
+**Solar Explorer 3D — Explore the Solar System in Three Dimensions.** 🌍🪐
