@@ -7,6 +7,7 @@ class Comet {
 public:
     Comet();
     void update(float dt);
+    void reset();
     glm::vec3 position() const;
 
 private:

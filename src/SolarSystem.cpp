@@ -89,6 +89,14 @@ void SolarSystem::update(float dt) {
     }
 }
 
+void SolarSystem::reset() {
+    for (auto& body : bodies) {
+        body.orbitAngle = body.initialAngle;
+        body.spinAngle = 0.0f;
+    }
+    comet.reset();
+}
+
 glm::mat4 SolarSystem::frame(int index) const {
     const Planet& p = bodies[index];
     glm::mat4 m = (p.parent >= 0) ? frame(p.parent) : glm::mat4(1.0f);

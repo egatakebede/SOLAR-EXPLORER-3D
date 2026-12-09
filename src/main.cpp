@@ -27,7 +27,7 @@ struct App {
     float speed = 1.0f;  // simulation speed multiplier
     bool leftDown = false, rightDown = false;
     double lastX = 0, lastY = 0;
-    int selectedIndex = -1;
+    int selectedIndex = 3;
     bool orbitsVisible = true;
     bool lightingEnabled = true;
     bool texturesEnabled = true;
@@ -35,19 +35,24 @@ struct App {
     bool tourEnabled = false;
     bool sizeView = false;
     bool orthographic = false;
+    bool resetRequested = false;
     float elapsedDays = 0.0f;
+    float tourElapsed = 0.0f;
 };
+
+static App* g_app = nullptr;
 
 static void onFramebufferSize(GLFWwindow*, int w, int h) { glViewport(0, 0, w, h); }
 
 static void onKey(GLFWwindow* win, int key, int scancode, int action, int mods) {
     ImGui_ImplGlfw_KeyCallback(win, key, scancode, action, mods);
-    auto* app = static_cast<App*>(glfwGetWindowUserPointer(win));
-    if (action != GLFW_PRESS || ImGui::GetIO().WantCaptureKeyboard) return;
+    auto* app = g_app;
+    if (!app) return;
+    if (action != GLFW_PRESS) return;
     switch (key) {
         case GLFW_KEY_ESCAPE: glfwSetWindowShouldClose(win, GLFW_TRUE); break;
         case GLFW_KEY_SPACE: app->paused = !app->paused; break;
-        case GLFW_KEY_R: app->camera.reset(); app->speed = 1.0f; app->selectedIndex = -1; app->followCamera = false; app->paused = false; app->elapsedDays = 0.0f; app->tourEnabled = false; app->sizeView = false; app->orthographic = false; break;
+        case GLFW_KEY_R: app->resetRequested = true; break;
         case GLFW_KEY_O: app->orbitsVisible = !app->orbitsVisible; break;
         case GLFW_KEY_L: app->lightingEnabled = !app->lightingEnabled; break;
         case GLFW_KEY_T: app->texturesEnabled = !app->texturesEnabled; break;
@@ -73,15 +78,19 @@ static void onKey(GLFWwindow* win, int key, int scancode, int action, int mods) 
 
 static void onMouseButton(GLFWwindow* win, int button, int action, int mods) {
     ImGui_ImplGlfw_MouseButtonCallback(win, button, action, mods);
-    auto* app = static_cast<App*>(glfwGetWindowUserPointer(win));
+    auto* app = g_app;
+    if (!app) return;
     const bool down = (action == GLFW_PRESS);
-    if (button == GLFW_MOUSE_BUTTON_LEFT) app->leftDown = down;
-    if (button == GLFW_MOUSE_BUTTON_RIGHT) app->rightDown = down;
+    const bool captured = ImGui::GetIO().WantCaptureMouse;
+    if (button == GLFW_MOUSE_BUTTON_LEFT) app->leftDown = down && !captured;
+    if (button == GLFW_MOUSE_BUTTON_RIGHT) app->rightDown = down && !captured;
     glfwGetCursorPos(win, &app->lastX, &app->lastY);
 }
 
 static void onCursor(GLFWwindow* win, double x, double y) {
-    auto* app = static_cast<App*>(glfwGetWindowUserPointer(win));
+    ImGui_ImplGlfw_CursorPosCallback(win, x, y);
+    auto* app = g_app;
+    if (!app) return;
     const float dx = (float)(x - app->lastX);
     const float dy = (float)(y - app->lastY);
     app->lastX = x;
@@ -94,8 +103,12 @@ static void onCursor(GLFWwindow* win, double x, double y) {
 
 static void onScroll(GLFWwindow* win, double xoffset, double yoffset) {
     ImGui_ImplGlfw_ScrollCallback(win, xoffset, yoffset);
-    if (!ImGui::GetIO().WantCaptureMouse)
-        static_cast<App*>(glfwGetWindowUserPointer(win))->camera.zoom((float)yoffset);
+    if (g_app && !ImGui::GetIO().WantCaptureMouse)
+        g_app->camera.zoom((float)yoffset);
+}
+
+static void onChar(GLFWwindow* win, unsigned int codepoint) {
+    ImGui_ImplGlfw_CharCallback(win, codepoint);
 }
 
 int main(int argc, char** argv) {
@@ -137,15 +150,16 @@ int main(int argc, char** argv) {
     std::printf("OpenGL %s on %s\n", glGetString(GL_VERSION), glGetString(GL_RENDERER));
 
     App app;
+    g_app = &app;
     if (startDistance > 0.0f) app.camera.distance = startDistance;
     UI ui;
     ui.init(window);
-    glfwSetWindowUserPointer(window, &app);
     glfwSetFramebufferSizeCallback(window, onFramebufferSize);
     glfwSetKeyCallback(window, onKey);
     glfwSetMouseButtonCallback(window, onMouseButton);
     glfwSetCursorPosCallback(window, onCursor);
     glfwSetScrollCallback(window, onScroll);
+    glfwSetCharCallback(window, onChar);
 
     try {
         Renderer renderer;
@@ -156,6 +170,21 @@ int main(int argc, char** argv) {
         int frame = 0;
 
         while (!glfwWindowShouldClose(window)) {
+            if (app.resetRequested) {
+                system.reset();
+                app.camera.reset();
+                app.paused = false;
+                app.speed = 1.0f;
+                app.selectedIndex = 3;
+                app.followCamera = false;
+                app.tourEnabled = false;
+                app.tourElapsed = 0.0f;
+                app.sizeView = false;
+                app.orthographic = false;
+                app.elapsedDays = 0.0f;
+                app.resetRequested = false;
+            }
+
             // Delta time: motion depends on seconds, not on how fast the computer is.
             const double now = glfwGetTime();
             const float dt = (float)(now - lastTime);
@@ -173,17 +202,21 @@ int main(int argc, char** argv) {
                     app.camera.moveToward(selectedPos, 8.0f + system.bodies[app.selectedIndex].radius * 4.0f, dt);
             }
 
-            if (app.tourEnabled && !app.paused) {
-                const int count = 8;
-                const int tourIndex = 1 + (int)std::floor(app.elapsedDays / 5.0f) % count;
+            if (app.tourEnabled) {
+                if (!app.paused) app.tourElapsed += dt;
+                const int tourIndex = 1 + (int)(app.tourElapsed / 5.0f) % 8;
                 if (app.selectedIndex != tourIndex) {
                     app.selectedIndex = tourIndex;
                     app.followCamera = true;
                 }
+            } else {
+                app.tourElapsed = 0.0f;
             }
 
             if (app.sizeView) {
                 app.followCamera = false;
+                app.camera.yaw = 0.0f;
+                app.camera.pitch = 12.0f;
                 app.camera.moveToward(glm::vec3(0.0f), 58.0f, dt);
             }
 
@@ -202,7 +235,7 @@ int main(int argc, char** argv) {
             ui.render(system, app.elapsedDays, app.selectedIndex, app.paused,
                       app.speed, app.orbitsVisible, app.lightingEnabled,
                       app.texturesEnabled, app.followCamera, app.tourEnabled,
-                      app.sizeView, app.orthographic);
+                      app.sizeView, app.orthographic, app.resetRequested);
 
             glfwSwapBuffers(window);
             glfwPollEvents();
@@ -212,6 +245,7 @@ int main(int argc, char** argv) {
 
         renderer.shutdown();
         ui.shutdown();
+        g_app = nullptr;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "Error: %s\n", e.what());
         glfwDestroyWindow(window);
@@ -221,5 +255,6 @@ int main(int argc, char** argv) {
 
     glfwDestroyWindow(window);
     glfwTerminate();
+    g_app = nullptr;
     return 0;
 }

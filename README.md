@@ -1,15 +1,16 @@
 # Solar Explorer 3D
 
 An interactive 3D solar system in C++17 and OpenGL 3.3 (core profile, GLSL shaders).
-Libraries: GLFW (window and input), GLM (math), GLAD (OpenGL loader). Dear ImGui and stb_image are planned for later milestones.
+Libraries: GLFW (window and input), GLM (math), GLAD (OpenGL loader), and Dear ImGui (interface). Image-based planetary textures using stb_image are not implemented yet.
 
-## Current state (Milestone 1)
+## Current implementation
 
 - Window, orbit camera, all eight planets, the Sun, Moon, Saturn's ring and a star field.
 - Axial tilts and retrograde spin are implemented; the Moon follows Earth hierarchically.
-- Dear ImGui panels provide selection, planet information, orbit controls and simulation controls.
-- Includes orbit paths, guided tour, follow-camera, size-comparison toggle, orthographic view and a Bézier comet.
-- Procedural checker/cloud surfaces are used until licensed planetary textures are added.
+- The planet list and information panels open by default. The bottom panel contains simulation and scene controls.
+- Planet selection, orbit visibility, lighting, pause/speed, follow-camera, guided tour, size comparison and orthographic view are interactive.
+- Earth uses a procedural cloud pattern and atmosphere glow. Planets use a checker pattern; real image textures are not included.
+- This is the currently implemented feature set, not every optional feature in the original proposal. Mouse picking, screenshots, quiz mode, bloom, eclipse lab, and several other optional features remain unimplemented.
 
 ## Controls
 
@@ -20,11 +21,11 @@ Libraries: GLFW (window and input), GLM (math), GLAD (OpenGL loader). Dear ImGui
 | Scroll wheel | Zoom |
 | Space | Pause / resume |
 | + / - | Speed up / slow down |
-| R | Reset camera and speed |
+| R | Reset simulation, camera and speed |
 | 1–8 | Select Mercury through Neptune and start follow mode |
 | O | Toggle orbit paths |
 | L | Toggle lighting |
-| T | Toggle procedural textures/checker pattern |
+| T | Toggle the procedural checker pattern |
 | F | Toggle follow-camera |
 | G | Toggle guided tour |
 | C | Toggle size-comparison view |

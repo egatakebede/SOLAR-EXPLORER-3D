@@ -15,5 +15,5 @@ public:
                 bool& orbitsVisible, bool& lightingEnabled,
                 bool& texturesEnabled, bool& followCamera,
                 bool& tourEnabled, bool& sizeView,
-                bool& orthographic);
+                bool& orthographic, bool& resetRequested);
 };

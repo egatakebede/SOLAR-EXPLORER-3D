@@ -13,6 +13,8 @@ void Comet::update(float dt) {
     if (t > 1.0f) t -= 1.0f;
 }
 
+void Comet::reset() { t = 0.0f; }
+
 glm::vec3 Comet::position() const {
     float u = 1.0f - t;
     glm::vec3 p01 = u * controlPoints[0] + t * controlPoints[1];
