@@ -113,8 +113,6 @@ git clone https://github.com/egatakebede/SOLAR-EXPLORER-3D.git
 cd SOLAR-EXPLORER-3D
 ```
 
-Replace `YOUR-USERNAME` with the actual GitHub username.
-
 ### 2. Install Dependencies (Ubuntu)
 
 ```bash
@@ -241,21 +239,6 @@ This project demonstrates the following fundamental concepts:
 10. **Animation:** Creating continuous movement through time-based updates.
 11. **Double Buffering:** Providing smooth rendering.
 12. **User Interaction:** Implementing keyboard and mouse controls.
-
----
-
-## 👥 Team Members
-
-**Project Team:** [Add team name]
-
-| No. | Name | Responsibility |
-|---|---|---|
-| 1 | [Member Name] | [Responsibility] |
-| 2 | [Member Name] | [Responsibility] |
-| 3 | [Member Name] | [Responsibility] |
-| 4 | [Member Name] | [Responsibility] |
-
----
 
 ## 🎯 Project Scope
 
