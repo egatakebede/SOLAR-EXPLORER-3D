@@ -9,6 +9,7 @@ void Renderer::init() {
     planetShader_ = Shader("body.vert", "planet.frag");
     sunShader_ = Shader("body.vert", "sun.frag");
     atmosphereShader_ = Shader("body.vert", "atmosphere.frag");
+    ringShader_ = Shader("body.vert", "ring.frag");
     sphere_ = Mesh::sphere();
     ringMesh_ = Mesh::ring(2.05f, 3.25f);
 
@@ -114,8 +115,21 @@ void Renderer::render(const SolarSystem& system, const Camera& camera, float asp
             glBindVertexArray(0);
         }
         glBindVertexArray(orbitVao_);
+        glBindBuffer(GL_ARRAY_BUFFER, orbitVbo_);
         for (size_t i = 1; i < system.bodies.size(); ++i) {
             if (system.bodies[i].parent != system.sunIndex) continue;
+            std::vector<float> ringVertices;
+            ringVertices.reserve(128 * 8);
+            for (int j = 0; j < 128; ++j) {
+                float a = 6.2831853f * (float)j / 128.0f;
+                float r = system.bodies[i].orbitRadius;
+                ringVertices.insert(ringVertices.end(), {r * std::cos(a), 0.0f,
+                                                          r * std::sin(a),
+                                                          0.0f, 1.0f, 0.0f, 0.0f, 0.0f});
+            }
+            const GLint offset = (GLint)((i - 1) * 128 * 8 * sizeof(float));
+            glBufferSubData(GL_ARRAY_BUFFER, offset,
+                            ringVertices.size() * sizeof(float), ringVertices.data());
             glDrawArrays(GL_LINE_LOOP, (GLint)((i - 1) * 128), 128);
         }
         glBindVertexArray(0);
@@ -124,7 +138,14 @@ void Renderer::render(const SolarSystem& system, const Camera& camera, float asp
 
     for (size_t i = 0; i < system.bodies.size(); ++i) {
         const Planet& p = system.bodies[i];
-        const glm::mat4 model = system.model((int)i);
+        glm::mat4 model = system.model((int)i);
+        if (sizeView_ && i > 0 && i < 9) {
+            const int slot = (int)i - 1;
+            model = glm::translate(glm::mat4(1.0f), glm::vec3((slot - 3.5f) * 7.0f, 0.0f, 0.0f));
+            model = glm::rotate(model, glm::radians(p.axialTilt), glm::vec3(0, 0, 1));
+            model = glm::rotate(model, p.spinAngle, glm::vec3(0, 1, 0));
+            model = glm::scale(model, glm::vec3(p.radius));
+        }
         const Shader& sh = p.emissive ? sunShader_ : planetShader_;
 
         sh.use();
@@ -135,7 +156,7 @@ void Renderer::render(const SolarSystem& system, const Camera& camera, float asp
         if (!p.emissive) {
             sh.setVec3("uLightPos", lightingEnabled_ ? sunPos : camPos);
             sh.setFloat("uAmbient", lightingEnabled_ ? 0.06f : 0.75f);
-            sh.setInt("uChecker", texturesEnabled_ ? 1 : 1);
+            sh.setInt("uChecker", texturesEnabled_ ? 1 : 0);
             sh.setInt("uClouds", p.name == "Earth" ? 1 : 0);
         }
         sh.setMat4("uModel", model);
@@ -160,17 +181,18 @@ void Renderer::render(const SolarSystem& system, const Camera& camera, float asp
 
         if (p.ring) {
             glm::mat4 ringModel = system.frame((int)i);
+            if (sizeView_) {
+                ringModel = glm::translate(glm::mat4(1.0f),
+                                           glm::vec3((((int)i - 1) - 3.5f) * 7.0f, 0.0f, 0.0f));
+            }
             ringModel = glm::rotate(ringModel, glm::radians(p.axialTilt), glm::vec3(0, 0, 1));
-            planetShader_.use();
-            planetShader_.setMat4("uView", view);
-            planetShader_.setMat4("uProj", proj);
-            planetShader_.setVec3("uViewPos", camPos);
-            planetShader_.setVec3("uColor", glm::vec3(0.78f, 0.68f, 0.48f));
-            planetShader_.setVec3("uLightPos", lightingEnabled_ ? sunPos : camPos);
-            planetShader_.setFloat("uAmbient", 0.42f);
-            planetShader_.setInt("uChecker", 0);
-            planetShader_.setMat4("uModel", ringModel);
-            planetShader_.setMat3("uNormalMat", glm::inverseTranspose(glm::mat3(ringModel)));
+            ringShader_.use();
+            ringShader_.setMat4("uView", view);
+            ringShader_.setMat4("uProj", proj);
+            ringShader_.setVec3("uViewPos", camPos);
+            ringShader_.setVec3("uLightPos", lightingEnabled_ ? sunPos : camPos);
+            ringShader_.setMat4("uModel", ringModel);
+            ringShader_.setMat3("uNormalMat", glm::inverseTranspose(glm::mat3(ringModel)));
             glEnable(GL_BLEND);
             glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
             glDepthMask(GL_FALSE);

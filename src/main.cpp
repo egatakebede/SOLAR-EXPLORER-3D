@@ -47,7 +47,7 @@ static void onKey(GLFWwindow* win, int key, int scancode, int action, int mods) 
     switch (key) {
         case GLFW_KEY_ESCAPE: glfwSetWindowShouldClose(win, GLFW_TRUE); break;
         case GLFW_KEY_SPACE: app->paused = !app->paused; break;
-        case GLFW_KEY_R: app->camera.reset(); app->speed = 1.0f; app->selectedIndex = -1; app->followCamera = false; break;
+        case GLFW_KEY_R: app->camera.reset(); app->speed = 1.0f; app->selectedIndex = -1; app->followCamera = false; app->paused = false; app->elapsedDays = 0.0f; app->tourEnabled = false; app->sizeView = false; app->orthographic = false; break;
         case GLFW_KEY_O: app->orbitsVisible = !app->orbitsVisible; break;
         case GLFW_KEY_L: app->lightingEnabled = !app->lightingEnabled; break;
         case GLFW_KEY_T: app->texturesEnabled = !app->texturesEnabled; break;
@@ -176,7 +176,15 @@ int main(int argc, char** argv) {
             if (app.tourEnabled && !app.paused) {
                 const int count = 8;
                 const int tourIndex = 1 + (int)std::floor(app.elapsedDays / 5.0f) % count;
-                app.selectedIndex = tourIndex;
+                if (app.selectedIndex != tourIndex) {
+                    app.selectedIndex = tourIndex;
+                    app.followCamera = true;
+                }
+            }
+
+            if (app.sizeView) {
+                app.followCamera = false;
+                app.camera.moveToward(glm::vec3(0.0f), 58.0f, dt);
             }
 
             app.camera.orthographic = app.orthographic;
@@ -188,6 +196,7 @@ int main(int argc, char** argv) {
             renderer.setOrbitsVisible(app.orbitsVisible);
             renderer.setLightingEnabled(app.lightingEnabled);
             renderer.setTexturesEnabled(app.texturesEnabled);
+            renderer.setSizeView(app.sizeView);
             renderer.render(system, app.camera, aspect);
 
             ui.render(system, app.elapsedDays, app.selectedIndex, app.paused,

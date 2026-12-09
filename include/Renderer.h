@@ -18,6 +18,7 @@ private:
     Shader planetShader_;
     Shader sunShader_;
     Shader atmosphereShader_;
+    Shader ringShader_;
     Mesh sphere_;
     Mesh ringMesh_;
 
@@ -31,9 +32,11 @@ private:
     bool orbitsVisible_ = true;
     bool lightingEnabled_ = true;
     bool texturesEnabled_ = true;
+    bool sizeView_ = false;
 
 public:
     void setOrbitsVisible(bool visible) { orbitsVisible_ = visible; }
     void setLightingEnabled(bool enabled) { lightingEnabled_ = enabled; }
     void setTexturesEnabled(bool enabled) { texturesEnabled_ = enabled; }
+    void setSizeView(bool enabled) { sizeView_ = enabled; }
 };

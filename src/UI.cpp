@@ -40,7 +40,7 @@ void UI::render(SolarSystem& system, float& elapsedDays,
     }
     ImGui::End();
 
-    ImGui::SetNextWindowPos(ImVec2(1280.0f - 310.0f, 12.0f), ImGuiCond_Always);
+    ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 310.0f, 12.0f), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(298, 400), ImGuiCond_FirstUseEver);
     ImGui::Begin("Planet Information");
     if (selectedIndex >= 0 && selectedIndex < (int)system.bodies.size()) {
@@ -57,11 +57,22 @@ void UI::render(SolarSystem& system, float& elapsedDays,
     }
     ImGui::End();
 
-    ImGui::SetNextWindowPos(ImVec2(12, 720.0f - 150.0f), ImGuiCond_Always);
-    ImGui::SetNextWindowSize(ImVec2(1256, 138), ImGuiCond_Always);
+    ImGui::SetNextWindowPos(ImVec2(12, ImGui::GetIO().DisplaySize.y - 150.0f), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(ImGui::GetIO().DisplaySize.x - 24.0f, 138), ImGuiCond_Always);
     ImGui::Begin("Simulation Controls", nullptr,
                  ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove);
     if (ImGui::Button(paused ? "Resume" : "Pause")) paused = !paused;
+    ImGui::SameLine();
+    if (ImGui::Button("Reset")) {
+        paused = false;
+        speed = 1.0f;
+        elapsedDays = 0.0f;
+        selectedIndex = -1;
+        followCamera = false;
+        tourEnabled = false;
+        sizeView = false;
+        orthographic = false;
+    }
     ImGui::SameLine();
     ImGui::SliderFloat("Speed", &speed, 0.05f, 64.0f, "%.2fx", ImGuiSliderFlags_Logarithmic);
     ImGui::SameLine();
