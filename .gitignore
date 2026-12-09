@@ -1,0 +1,12 @@
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+*.exe
+*.out
+*.o
+*.a
+*.so
+*.dll
+imgui.ini
+.vscode/
