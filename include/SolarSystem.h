@@ -12,6 +12,7 @@ public:
 
     // Advance the simulation by dt simulated seconds.
     void update(float dt);
+    void reset();
 
     // Where a body sits in the world, without its own tilt, spin or size.
     // A moon's frame is built on top of its parent's frame; this is the

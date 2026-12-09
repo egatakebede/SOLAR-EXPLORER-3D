@@ -138,10 +138,12 @@ void Renderer::render(const SolarSystem& system, const Camera& camera, float asp
 
     for (size_t i = 0; i < system.bodies.size(); ++i) {
         const Planet& p = system.bodies[i];
+        if (sizeView_ && (static_cast<int>(i) == system.sunIndex || p.name == "Moon"))
+            continue;
         glm::mat4 model = system.model((int)i);
         if (sizeView_ && i > 0 && i < 9) {
             const int slot = (int)i - 1;
-            model = glm::translate(glm::mat4(1.0f), glm::vec3((slot - 3.5f) * 7.0f, 0.0f, 0.0f));
+            model = glm::translate(glm::mat4(1.0f), glm::vec3((slot - 3.5f) * 5.2f, 0.0f, 0.0f));
             model = glm::rotate(model, glm::radians(p.axialTilt), glm::vec3(0, 0, 1));
             model = glm::rotate(model, p.spinAngle, glm::vec3(0, 1, 0));
             model = glm::scale(model, glm::vec3(p.radius));
@@ -183,7 +185,7 @@ void Renderer::render(const SolarSystem& system, const Camera& camera, float asp
             glm::mat4 ringModel = system.frame((int)i);
             if (sizeView_) {
                 ringModel = glm::translate(glm::mat4(1.0f),
-                                           glm::vec3((((int)i - 1) - 3.5f) * 7.0f, 0.0f, 0.0f));
+                                           glm::vec3((((int)i - 1) - 3.5f) * 5.2f, 0.0f, 0.0f));
             }
             ringModel = glm::rotate(ringModel, glm::radians(p.axialTilt), glm::vec3(0, 0, 1));
             ringShader_.use();
@@ -201,6 +203,8 @@ void Renderer::render(const SolarSystem& system, const Camera& camera, float asp
             glDisable(GL_BLEND);
         }
     }
+
+    if (sizeView_) return;
 
     glm::mat4 cometModel = glm::translate(glm::mat4(1.0f), system.comet.position());
     cometModel = glm::scale(cometModel, glm::vec3(0.28f));
