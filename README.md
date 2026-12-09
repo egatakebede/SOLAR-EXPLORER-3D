@@ -1,210 +1,82 @@
-# ☀️ SOLAR-EXPLORER-3D
+# Solar Explorer 3D
 
-### Interactive 3D Solar System Simulation Using C++ and OpenGL
+An interactive 3D solar system in C++17 and OpenGL 3.3 (core profile, GLSL shaders).
+Libraries: GLFW (window and input), GLM (math), GLAD (OpenGL loader). Dear ImGui and stb_image are planned for later milestones.
 
-**Solar Explorer 3D** is an interactive 3D solar system simulation developed using C++ and Classic OpenGL with FreeGLUT. The project aims to demonstrate the structure and movement of celestial bodies through a three-dimensional environment.
+## Current state (Milestone 1)
 
-Users will be able to explore the Sun, eight planets, and selected natural satellites while observing their rotation, revolution, and orbital relationships.
+- Window, orbit camera, all eight planets, the Sun, Moon, Saturn's ring and a star field.
+- Axial tilts and retrograde spin are implemented; the Moon follows Earth hierarchically.
+- Dear ImGui panels provide selection, planet information, orbit controls and simulation controls.
+- Includes orbit paths, guided tour, follow-camera, size-comparison toggle, orthographic view and a Bézier comet.
+- Procedural checker/cloud surfaces are used until licensed planetary textures are added.
 
-The project is developed as a Computer Graphics mini project to demonstrate practical applications of 3D modeling, geometric transformations, hierarchical modeling, lighting, texture mapping, animation, and user interaction.
+## Controls
 
----
-
-## 🚀 Project Objectives
-
-- Visualize the Sun and all eight planets in a 3D environment.
-- Demonstrate planetary rotation and revolution.
-- Simulate the Moon orbiting Earth using hierarchical transformations.
-- Apply 3D geometric transformations.
-- Implement perspective projection and camera movement.
-- Demonstrate lighting and material properties.
-- Apply texture mapping to celestial bodies.
-- Provide interactive controls for exploring the simulation.
-- Demonstrate fundamental Computer Graphics concepts using OpenGL.
-
-## ✨ Planned Features
-
-### 1. Solar System Visualization
-- Sun and all eight planets.
-- Earth's Moon.
-- Individual planetary sizes and orbital distances.
-- Saturn's rings.
-- Star-filled background.
-
-### 2. Planetary Animation
-- Axial rotation of planets.
-- Revolution around the Sun.
-- Moon orbiting Earth.
-- Independent orbital and rotation speeds.
-- Adjustable simulation speed.
-- Pause and resume animation.
-
-### 3. 3D Graphics and Rendering
-- 3D sphere modeling.
-- Geometric transformations.
-- Hierarchical transformations.
-- Perspective projection.
-- Depth testing.
-- Lighting and materials.
-- Planetary texture mapping.
-- Double-buffered animation.
-
-### 4. Interactive Controls
-- Camera rotation.
-- Zoom in and zoom out.
-- Camera panning.
-- Planet selection.
-- Planet information display.
-- Orbit path visibility controls.
-- Simulation speed adjustment.
-
-### 5. Educational Information
-When selecting a planet, users will be able to explore information such as:
-- Planet name.
-- Diameter.
-- Distance from the Sun.
-- Orbital period.
-- Rotation period.
-- Average temperature.
-- Natural satellites.
-- General description.
-
----
-
-## 🛠️ Technologies Used
-
-| Technology | Purpose |
+| Input | Action |
 |---|---|
-| C++17 | Main programming language |
-| OpenGL | 3D graphics rendering |
-| FreeGLUT | Window management and input handling |
-| GLU | Perspective projection and camera utilities |
-| stb_image | Texture loading (optional) |
-| CMake | Build configuration |
-| Git & GitHub | Version control and collaboration |
+| Left mouse drag | Rotate camera |
+| Right mouse drag | Pan |
+| Scroll wheel | Zoom |
+| Space | Pause / resume |
+| + / - | Speed up / slow down |
+| R | Reset camera and speed |
+| 1–8 | Select Mercury through Neptune and start follow mode |
+| O | Toggle orbit paths |
+| L | Toggle lighting |
+| T | Toggle procedural textures/checker pattern |
+| F | Toggle follow-camera |
+| G | Toggle guided tour |
+| C | Toggle size-comparison view |
+| P | Toggle orthographic/perspective projection |
+| Esc | Quit |
 
-**Rendering approach:** Classic OpenGL fixed-function pipeline.
+## Build on Linux (Ubuntu / Debian)
 
-## 💻 System Requirements
+Install the tools once:
 
-### Hardware
-- Dual-core processor or better.
-- Minimum 4 GB RAM recommended.
-- Graphics hardware supporting OpenGL.
-- Sufficient storage for source code and textures.
+```
+sudo apt install build-essential cmake git libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
+```
 
-### Software
-- Ubuntu/Linux, Windows, or another compatible operating system.
-- C++ compiler supporting C++17.
-- OpenGL development libraries.
-- FreeGLUT.
-- CMake.
-- Git.
+Build and run:
 
----
-
-## ⚙️ Installation and Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/egatakebede/SOLAR-EXPLORER-3D.git
-
-cd SOLAR-EXPLORER-3D
+```
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j4
+./build/SolarExplorer3D
 ```
 
 ### 2. Install Dependencies (Ubuntu)
 
-```bash
-sudo apt update
+1. Install Visual Studio 2022 with the "Desktop development with C++" workload (it includes CMake), and Git.
+2. Open a "x64 Native Tools Command Prompt for VS 2022" in the project folder and run:
 
-sudo apt install \
-    build-essential \
-    cmake \
-    git \
-    freeglut3-dev \
-    libgl1-mesa-dev \
-    libglu1-mesa-dev
 ```
-
-### 3. Build the Project
-
-```bash
 cmake -S . -B build
+cmake --build build --config Release
+build\Release\SolarExplorer3D.exe
 ```
 
-```bash
+## Build on Windows (MinGW)
+
+```
+cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
 cmake --build build
+build\SolarExplorer3D.exe
 ```
 
-### 4. Run the Application
+## Project layout
 
-```bash
-./build/SolarExplorer3D
+```
+CMakeLists.txt        build setup, downloads GLFW and GLM
+third_party/glad/     generated OpenGL 3.3 core loader
+assets/shaders/       GLSL shaders (copied next to the executable on build)
+include/ and src/     C++ code
+docs/TASKS.md         who owns what
 ```
 
-*Note: These commands assume the project has a configured CMakeLists.txt and the executable uses this name.*
-
----
-
-## 📁 Project Structure
-
-```text
-SolarExplorer3D/
-│
-├── CMakeLists.txt
-├── README.md
-├── .gitignore
-│
-├── assets/
-│   ├── textures/
-│   └── fonts/
-│
-├── include/
-│   ├── Planet.h
-│   ├── SolarSystem.h
-│   ├── Renderer.h
-│   ├── Camera.h
-│   ├── Controls.h
-│   ├── TextureManager.h
-│   └── UI.h
-│
-├── src/
-│   ├── main.cpp
-│   ├── Planet.cpp
-│   ├── SolarSystem.cpp
-│   ├── Renderer.cpp
-│   ├── Camera.cpp
-│   ├── Controls.cpp
-│   ├── TextureManager.cpp
-│   └── UI.cpp
-│
-├── screenshots/
-│
-└── docs/
-    ├── diagrams/
-    └── report/
-```
-
-### Main Components
-
-| Component | Description |
-|---|---|
-| Planet | Manages celestial body properties and movement. |
-| SolarSystem | Manages planets, satellites, and orbital relationships. |
-| Renderer | Handles 3D object rendering and lighting. |
-| Camera | Controls the viewing position and orientation. |
-| Controls | Handles keyboard and mouse interactions. |
-| TextureManager | Manages planetary textures. |
-| UI | Displays planetary information and interface elements. |
-
----
-
-## 🎮 Keyboard Controls
-
-The following controls are proposed for the application:
-
-| Key / Input | Action |
+| File | Responsibility |
 |---|---|
 | `SPACE` | Pause / Resume simulation |
 | `+` | Increase simulation speed |
@@ -268,6 +140,6 @@ This project is being developed as a group Computer Graphics mini project.
 
 Further implementation details, screenshots, and documentation will be added as development progresses.
 
----
+## Troubleshooting
 
 **Solar Explorer 3D — Explore the Solar System in Three Dimensions.** 🌍🪐
