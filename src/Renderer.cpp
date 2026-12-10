@@ -241,6 +241,8 @@ void Renderer::render(const SolarSystem& system, const Camera& camera, float asp
         planetShader_.setInt("uAmbientEnabled", 1);
         planetShader_.setInt("uDiffuseEnabled", 0);
         planetShader_.setInt("uSpecularEnabled", 0);
+        planetShader_.setInt("uCityLights", 0);
+        planetShader_.setInt("uEclipseEnabled", 0);
 
         GLsizei orbitBodyCount = 0;
         for (size_t i = 1; i < system.bodies.size(); ++i) {
@@ -348,6 +350,22 @@ void Renderer::render(const SolarSystem& system, const Camera& camera, float asp
             sh.setInt("uDiffuseEnabled", lightingEnabled_ && diffuseEnabled_ ? 1 : 0);
             sh.setInt("uSpecularEnabled", lightingEnabled_ && specularEnabled_ ? 1 : 0);
             sh.setInt("uCityLights", cityLightsEnabled_ && p.name == "Earth" ? 1 : 0);
+            const bool eclipsableBody = p.name == "Earth" || p.name == "Moon";
+            const bool hasEclipseOccluder = system.bodies.size() > 9;
+            sh.setInt("uEclipseEnabled",
+                      eclipsableBody && hasEclipseOccluder && lightingEnabled_ &&
+                              diffuseEnabled_ && eclipseVisible_
+                          ? 1
+                          : 0);
+            if (eclipsableBody && hasEclipseOccluder) {
+                const int occluderIndex = p.name == "Earth" ? 9 : 3;
+                sh.setVec3("uOccluderPos", system.position(occluderIndex));
+                sh.setFloat("uOccluderRadius",
+                            system.bodies[occluderIndex].radius * system.displayScale);
+            } else {
+                sh.setVec3("uOccluderPos", glm::vec3(0.0f));
+                sh.setFloat("uOccluderRadius", 0.0f);
+            }
         } else {
             sh.setInt("uHasTexture", hasTexture ? 1 : 0);
             sh.setInt("uTexture", 0);

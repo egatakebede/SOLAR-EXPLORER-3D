@@ -285,6 +285,7 @@ int main(int argc, char** argv) {
                                            app.specularEnabled);
             renderer.setCityLightsEnabled(app.cityLightsEnabled);
             renderer.setBloomEnabled(app.bloomEnabled);
+            renderer.setEclipseVisible(app.eclipseLabEnabled);
             renderer.render(system, app.camera, aspect, fbw, fbh);
 
             ui.render(app, system, aspect);

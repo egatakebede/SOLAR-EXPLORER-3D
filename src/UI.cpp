@@ -188,17 +188,27 @@ void UI::render(App& app, SolarSystem& system, float aspect) {
         const glm::vec3 moonToEarthVector = earth - moon;
         const float lunarAxisOffset =
             glm::length(glm::cross(moonToEarthVector, glm::normalize(sun - moon)));
-        ImGui::Text("Solar alignment %.3f (axis offset %.2f scene units)",
-                    solarAlignment, solarAxisOffset);
-        ImGui::Text("Lunar alignment %.3f (axis offset %.2f scene units)",
+        const bool solarEclipse = solarAlignment > 0.94f &&
+                                  solarAxisOffset < system.bodies[3].radius +
+                                                        system.bodies[9].radius;
+        const bool lunarEclipse = lunarAlignment > 0.94f &&
+                                  lunarAxisOffset < system.bodies[3].radius +
+                                                        system.bodies[9].radius;
+        ImGui::SameLine();
+        ImGui::Text("Solar %s (%.2f, %.2f) | Lunar %s (%.2f, %.2f)",
+                    solarEclipse ? "shadow" : "clear",
+                    solarAlignment, solarAxisOffset,
+                    lunarEclipse ? "shadow" : "clear",
                     lunarAlignment, lunarAxisOffset);
-        ImGui::TextWrapped("Geometric diagnostics only; this visualization does not calculate eclipse shadows.");
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("First pair: solar alignment and offset. Second pair: lunar alignment and offset, in scene units.");
+        }
     }
     ImGui::End();
 
     if (app.labelsVisible && !app.sizeView) {
         const glm::mat4 viewProjection = app.camera.projection(aspect) * app.camera.view();
-        ImDrawList* draw = ImGui::GetForegroundDrawList();
+        ImDrawList* draw = ImGui::GetBackgroundDrawList();
         for (int i = 0; i < static_cast<int>(system.bodies.size()); ++i) {
             const Planet& body = system.bodies[i];
             const glm::vec4 clip = viewProjection * glm::vec4(system.position(i), 1.0f);

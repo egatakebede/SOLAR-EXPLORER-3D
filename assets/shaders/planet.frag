@@ -17,6 +17,9 @@ uniform int uAmbientEnabled;
 uniform int uDiffuseEnabled;
 uniform int uSpecularEnabled;
 uniform int uCityLights;
+uniform int uEclipseEnabled;
+uniform vec3 uOccluderPos;
+uniform float uOccluderRadius;
 
 out vec4 FragColor;
 
@@ -39,6 +42,18 @@ void main() {
     vec3 H = normalize(L + V);
 
     float diff = uDiffuseEnabled == 1 ? max(dot(N, L), 0.0) : 0.0;
+    if (uEclipseEnabled == 1 && diff > 0.0) {
+        vec3 toOccluder = uOccluderPos - vWorldPos;
+        float alongLightRay = dot(toOccluder, L);
+        float lightDistance = length(uLightPos - vWorldPos);
+        if (alongLightRay > 0.0 && alongLightRay < lightDistance) {
+            float rayDistance = length(toOccluder - alongLightRay * L);
+            float shadow = 1.0 - smoothstep(uOccluderRadius * 0.85,
+                                            uOccluderRadius * 1.15,
+                                            rayDistance);
+            diff *= 1.0 - shadow;
+        }
+    }
     float spec = uSpecularEnabled == 1 && diff > 0.0
                      ? pow(max(dot(N, H), 0.0), 32.0)
                      : 0.0;
