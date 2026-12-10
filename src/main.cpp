@@ -12,33 +12,16 @@
 #include <cstring>
 #include <exception>
 #include <cmath>
+#include <limits>
 
 #include "Camera.h"
 #include "Renderer.h"
+#include "Screenshot.h"
 #include "SolarSystem.h"
 #include "UI.h"
 #include <imgui.h>
 #include <backends/imgui_impl_glfw.h>
-
-// Everything the GLFW callbacks need to share.
-struct App {
-    Camera camera;
-    bool paused = false;
-    float speed = 1.0f;  // simulation speed multiplier
-    bool leftDown = false, rightDown = false;
-    double lastX = 0, lastY = 0;
-    int selectedIndex = 3;
-    bool orbitsVisible = true;
-    bool lightingEnabled = true;
-    bool texturesEnabled = true;
-    bool followCamera = false;
-    bool tourEnabled = false;
-    bool sizeView = false;
-    bool orthographic = false;
-    bool resetRequested = false;
-    float elapsedDays = 0.0f;
-    float tourElapsed = 0.0f;
-};
+#include <glm/gtc/matrix_transform.hpp>
 
 static App* g_app = nullptr;
 
@@ -60,6 +43,8 @@ static void onKey(GLFWwindow* win, int key, int scancode, int action, int mods) 
         case GLFW_KEY_G: app->tourEnabled = !app->tourEnabled; break;
         case GLFW_KEY_C: app->sizeView = !app->sizeView; break;
         case GLFW_KEY_P: app->orthographic = !app->orthographic; break;
+        case GLFW_KEY_V: app->reverseTime = !app->reverseTime; break;
+        case GLFW_KEY_F12: app->screenshotRequested = true; break;
         case GLFW_KEY_1: app->selectedIndex = 1; app->followCamera = true; break;
         case GLFW_KEY_2: app->selectedIndex = 2; app->followCamera = true; break;
         case GLFW_KEY_3: app->selectedIndex = 3; app->followCamera = true; break;
@@ -84,7 +69,24 @@ static void onMouseButton(GLFWwindow* win, int button, int action, int mods) {
     const bool captured = ImGui::GetIO().WantCaptureMouse;
     if (button == GLFW_MOUSE_BUTTON_LEFT) app->leftDown = down && !captured;
     if (button == GLFW_MOUSE_BUTTON_RIGHT) app->rightDown = down && !captured;
-    glfwGetCursorPos(win, &app->lastX, &app->lastY);
+    double x = 0.0, y = 0.0;
+    glfwGetCursorPos(win, &x, &y);
+    app->lastX = x;
+    app->lastY = y;
+    if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
+        app->clickCandidate = !captured;
+        app->pressX = x;
+        app->pressY = y;
+    } else if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE) {
+        const double dx = x - app->pressX;
+        const double dy = y - app->pressY;
+        if (app->clickCandidate && dx * dx + dy * dy < 25.0) {
+            app->clickX = x;
+            app->clickY = y;
+            app->pendingPick = true;
+        }
+        app->clickCandidate = false;
+    }
 }
 
 static void onCursor(GLFWwindow* win, double x, double y) {
@@ -109,6 +111,50 @@ static void onScroll(GLFWwindow* win, double xoffset, double yoffset) {
 
 static void onChar(GLFWwindow* win, unsigned int codepoint) {
     ImGui_ImplGlfw_CharCallback(win, codepoint);
+}
+
+static void selectAtCursor(App& app, SolarSystem& system, GLFWwindow* window) {
+    if (!app.pendingPick) return;
+    app.pendingPick = false;
+    if (app.sizeView) return;
+
+    int width = 0, height = 0;
+    glfwGetWindowSize(window, &width, &height);
+    if (width <= 0 || height <= 0) return;
+
+    const float x = 2.0f * static_cast<float>(app.clickX) / width - 1.0f;
+    const float y = 1.0f - 2.0f * static_cast<float>(app.clickY) / height;
+    const float aspect = static_cast<float>(width) / height;
+    const glm::mat4 inverseViewProjection =
+        glm::inverse(app.camera.projection(aspect) * app.camera.view());
+    glm::vec4 nearPoint = inverseViewProjection * glm::vec4(x, y, -1.0f, 1.0f);
+    glm::vec4 farPoint = inverseViewProjection * glm::vec4(x, y, 1.0f, 1.0f);
+    nearPoint /= nearPoint.w;
+    farPoint /= farPoint.w;
+    const glm::vec3 origin = app.camera.position();
+    const glm::vec3 direction = glm::normalize(glm::vec3(farPoint - nearPoint));
+
+    float closest = std::numeric_limits<float>::max();
+    int hitIndex = -1;
+    for (int i = 0; i < static_cast<int>(system.bodies.size()); ++i) {
+        const glm::vec3 center = system.position(i);
+        const glm::vec3 offset = origin - center;
+        const float b = glm::dot(offset, direction);
+        const float pickRadius = system.bodies[i].radius * system.displayScale;
+        const float c = glm::dot(offset, offset) - pickRadius * pickRadius;
+        const float discriminant = b * b - c;
+        if (discriminant < 0.0f) continue;
+        float distance = -b - std::sqrt(discriminant);
+        if (distance < 0.0f) distance = -b + std::sqrt(discriminant);
+        if (distance >= 0.0f && distance < closest) {
+            closest = distance;
+            hitIndex = i;
+        }
+    }
+    if (hitIndex >= 0) {
+        app.selectedIndex = hitIndex;
+        app.followCamera = true;
+    }
 }
 
 int main(int argc, char** argv) {
@@ -162,14 +208,15 @@ int main(int argc, char** argv) {
     glfwSetCharCallback(window, onChar);
 
     try {
-        Renderer renderer;
-        renderer.init();
         SolarSystem system;
+        Renderer renderer;
+        renderer.init(system);
 
         double lastTime = glfwGetTime();
         int frame = 0;
 
         while (!glfwWindowShouldClose(window)) {
+            selectAtCursor(app, system, window);
             if (app.resetRequested) {
                 system.reset();
                 app.camera.reset();
@@ -181,6 +228,7 @@ int main(int argc, char** argv) {
                 app.tourElapsed = 0.0f;
                 app.sizeView = false;
                 app.orthographic = false;
+                app.reverseTime = false;
                 app.elapsedDays = 0.0f;
                 app.resetRequested = false;
             }
@@ -192,8 +240,9 @@ int main(int argc, char** argv) {
 
             // 1. Update the simulation.
             if (!app.paused) {
-                system.update(dt * app.speed);
-                app.elapsedDays += dt * app.speed / 360.0f;
+                const float direction = app.reverseTime ? -1.0f : 1.0f;
+                system.update(dt * app.speed * direction);
+                app.elapsedDays += dt * app.speed * direction;
             }
 
             if (app.selectedIndex >= 0 && app.selectedIndex < (int)system.bodies.size()) {
@@ -230,12 +279,26 @@ int main(int argc, char** argv) {
             renderer.setLightingEnabled(app.lightingEnabled);
             renderer.setTexturesEnabled(app.texturesEnabled);
             renderer.setSizeView(app.sizeView);
-            renderer.render(system, app.camera, aspect);
+            renderer.setAsteroidsVisible(app.asteroidsVisible);
+            renderer.setWireframe(app.wireframe);
+            renderer.setLightingComponents(app.ambientEnabled, app.diffuseEnabled,
+                                           app.specularEnabled);
+            renderer.setCityLightsEnabled(app.cityLightsEnabled);
+            renderer.setBloomEnabled(app.bloomEnabled);
+            renderer.render(system, app.camera, aspect, fbw, fbh);
 
-            ui.render(system, app.elapsedDays, app.selectedIndex, app.paused,
-                      app.speed, app.orbitsVisible, app.lightingEnabled,
-                      app.texturesEnabled, app.followCamera, app.tourEnabled,
-                      app.sizeView, app.orthographic, app.resetRequested);
+            ui.render(app, system, aspect);
+
+            if (app.screenshotRequested) {
+                try {
+                    const std::string path = saveScreenshot(fbw, fbh);
+                    std::printf("Screenshot saved to %s\n", path.c_str());
+                    app.screenshotRequested = false;
+                } catch (const std::exception& e) {
+                    std::fprintf(stderr, "Screenshot failed: %s\n", e.what());
+                    app.screenshotRequested = false;
+                }
+            }
 
             glfwSwapBuffers(window);
             glfwPollEvents();

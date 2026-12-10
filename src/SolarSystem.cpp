@@ -11,6 +11,7 @@ SolarSystem::SolarSystem() {
     sun.radius = 3.0f;
     sun.spinSpeed = 0.05f;
     sun.emissive = true;
+    sun.texture = "textures/2k_sun.jpg";
     sun.diameterKm = 1392700.0f;
     sun.description = "The star at the center of our solar system.";
     bodies.push_back(sun);
@@ -76,9 +77,55 @@ SolarSystem::SolarSystem() {
     moon.orbitalPeriodDays = 27.32f;
     moon.rotationPeriodHours = 655.7f;
     moon.description = "Earth's natural satellite and the Moon of the solar system.";
+    moon.texture = "textures/2k_moon.jpg";
     bodies.push_back(moon);
 
+    auto addMoon = [this](const char* name, int parent, float radius, float distance,
+                          float speed, glm::vec3 color, const char* description) {
+        Planet satellite;
+        satellite.name = name;
+        satellite.parent = parent;
+        satellite.radius = radius;
+        satellite.orbitRadius = distance;
+        satellite.orbitSpeed = speed;
+        satellite.spinSpeed = speed * 0.1f;
+        satellite.color = color;
+        satellite.initialAngle = static_cast<float>(bodies.size()) * 1.73f;
+        satellite.description = description;
+        bodies.push_back(satellite);
+    };
+    addMoon("Phobos", 4, 0.12f, 1.25f, 3.2f, {0.50f, 0.46f, 0.42f},
+            "The larger and closer of Mars' two small moons.");
+    addMoon("Deimos", 4, 0.09f, 1.75f, 1.7f, {0.62f, 0.58f, 0.52f},
+            "The smaller outer moon of Mars.");
+    addMoon("Io", 5, 0.28f, 2.8f, 1.9f, {0.92f, 0.78f, 0.42f},
+            "A volcanically active moon of Jupiter.");
+    addMoon("Europa", 5, 0.23f, 3.45f, 1.3f, {0.72f, 0.68f, 0.58f},
+            "An icy moon of Jupiter with a likely subsurface ocean.");
+    addMoon("Ganymede", 5, 0.38f, 4.2f, 0.9f, {0.55f, 0.52f, 0.48f},
+            "The largest moon in the solar system.");
+    addMoon("Callisto", 5, 0.34f, 5.0f, 0.65f, {0.42f, 0.39f, 0.36f},
+            "A heavily cratered outer moon of Jupiter.");
+    addMoon("Titan", 6, 0.34f, 3.2f, 0.75f, {0.86f, 0.62f, 0.34f},
+            "Saturn's largest moon, with lakes of liquid hydrocarbons.");
+    addMoon("Triton", 8, 0.26f, 2.8f, -0.65f, {0.68f, 0.73f, 0.78f},
+            "Neptune's large moon, moving in a retrograde orbit.");
+
+    for (auto& body : bodies) {
+        if (body.name == "Mercury") body.texture = "textures/2k_mercury.jpg";
+        else if (body.name == "Venus") body.texture = "textures/2k_venus_surface.jpg";
+        else if (body.name == "Earth") {
+            body.texture = "textures/2k_earth_daymap.jpg";
+            body.cloudTexture = "textures/2k_earth_clouds.jpg";
+        } else if (body.name == "Mars") body.texture = "textures/2k_mars.jpg";
+        else if (body.name == "Jupiter") body.texture = "textures/2k_jupiter.jpg";
+        else if (body.name == "Saturn") body.texture = "textures/2k_saturn.jpg";
+        else if (body.name == "Uranus") body.texture = "textures/2k_uranus.jpg";
+        else if (body.name == "Neptune") body.texture = "textures/2k_neptune.jpg";
+    }
+
     for (auto& b : bodies) b.orbitAngle = b.initialAngle;
+    initialBodies_ = bodies;
 }
 
 void SolarSystem::update(float dt) {
@@ -90,6 +137,8 @@ void SolarSystem::update(float dt) {
 }
 
 void SolarSystem::reset() {
+    displayScale = 1.0f;
+    bodies = initialBodies_;
     for (auto& body : bodies) {
         body.orbitAngle = body.initialAngle;
         body.spinAngle = 0.0f;
@@ -97,11 +146,36 @@ void SolarSystem::reset() {
     comet.reset();
 }
 
+int SolarSystem::addWorkshopPlanet() {
+    const int workshopCount = static_cast<int>(bodies.size()) - 18;
+    const float hue = static_cast<float>((workshopCount * 47 + 29) % 100) / 100.0f;
+    Planet custom;
+    custom.name = "Workshop Planet " + std::to_string(workshopCount + 1);
+    custom.color = glm::vec3(0.35f + 0.6f * hue,
+                             0.35f + 0.6f * (1.0f - hue),
+                             0.75f - 0.4f * hue);
+    custom.radius = 0.8f;
+    custom.orbitRadius = 40.0f + workshopCount * 2.5f;
+    custom.orbitSpeed = 0.06f;
+    custom.spinSpeed = 0.8f;
+    custom.initialAngle = static_cast<float>(workshopCount) * 1.17f;
+    custom.parent = sunIndex;
+    custom.description = "A procedurally configured workshop planet. Adjust its appearance and orbit in the labs.";
+    custom.customColor = true;
+    custom.orbitAngle = custom.initialAngle;
+    bodies.push_back(custom);
+    return static_cast<int>(bodies.size()) - 1;
+}
+
 glm::mat4 SolarSystem::frame(int index) const {
     const Planet& p = bodies[index];
-    glm::mat4 m = (p.parent >= 0) ? frame(p.parent) : glm::mat4(1.0f);
-    m = glm::rotate(m, p.orbitAngle, glm::vec3(0, 1, 0));
-    m = glm::translate(m, glm::vec3(p.orbitRadius, 0, 0));
+    glm::mat4 m = (p.parent >= 0) ? frame(p.parent)
+                                  : glm::scale(glm::mat4(1.0f), glm::vec3(displayScale));
+    m = glm::rotate(m, glm::radians(p.orbitInclination), glm::vec3(1, 0, 0));
+    const float e = glm::clamp(p.eccentricity, 0.0f, 0.8f);
+    const float x = p.orbitRadius * (std::cos(p.orbitAngle) - e);
+    const float z = p.orbitRadius * std::sqrt(1.0f - e * e) * std::sin(p.orbitAngle);
+    m = glm::translate(m, glm::vec3(x, 0, z));
     return m;
 }
 

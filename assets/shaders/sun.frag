@@ -6,6 +6,8 @@ in vec2 vUV;
 
 uniform vec3 uColor;
 uniform vec3 uViewPos;
+uniform int uHasTexture;
+uniform sampler2D uTexture;
 
 out vec4 FragColor;
 
@@ -14,5 +16,6 @@ void main() {
     vec3 N = normalize(vNormal);
     vec3 V = normalize(uViewPos - vWorldPos);
     float facing = max(dot(N, V), 0.0);
-    FragColor = vec4(uColor * (0.75 + 0.45 * facing), 1.0);
+    vec3 surface = uHasTexture == 1 ? texture(uTexture, vUV).rgb : uColor;
+    FragColor = vec4(surface * (0.75 + 0.45 * facing), 1.0);
 }

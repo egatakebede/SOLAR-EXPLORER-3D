@@ -9,4 +9,5 @@ CMakeCache.txt
 *.so
 *.dll
 imgui.ini
+screenshots/*.png
 .vscode/

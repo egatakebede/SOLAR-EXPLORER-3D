@@ -1,16 +1,18 @@
 # Solar Explorer 3D
 
 An interactive 3D solar system in C++17 and OpenGL 3.3 (core profile, GLSL shaders).
-Libraries: GLFW (window and input), GLM (math), GLAD (OpenGL loader), and Dear ImGui (interface). Image-based planetary textures using stb_image are not implemented yet.
+Libraries: GLFW, GLM, GLAD, Dear ImGui, and stb_image.
 
 ## Current implementation
 
 - Window, orbit camera, all eight planets, the Sun, Moon, Saturn's ring and a star field.
 - Axial tilts and retrograde spin are implemented; the Moon follows Earth hierarchically.
-- The planet list and information panels open by default. The bottom panel contains simulation and scene controls.
-- Planet selection, orbit visibility, lighting, pause/speed, follow-camera, guided tour, size comparison and orthographic view are interactive.
-- Earth uses a procedural cloud pattern and atmosphere glow. Planets use a checker pattern; real image textures are not included.
-- This is the currently implemented feature set, not every optional feature in the original proposal. Mouse picking, screenshots, quiz mode, bloom, eclipse lab, and several other optional features remain unimplemented.
+- Textured Sun, planets, Moon, Earth cloud layer, and Saturn ring, with optional Earth city lights and post-process bloom. Texture attribution/license: `assets/textures/CREDITS.txt`.
+- Click planets or choose them from the list; information panels and scene controls are available on launch.
+- Orbit controls include radius, eccentricity, inclination, and speed. Additional moons, asteroid belt, labels, display scaling, simulation time reversal, tour, quiz, eclipse diagnostics, and planet workshop are included.
+- F12 saves a PNG screenshot to `screenshots/`. Graphics lab provides wireframe, separate ambient/diffuse/specular controls, city lights, and bloom.
+- The planet workshop can create procedural planets, set custom surface colors, and adjust visual radius. Eclipse Lab reports approximate geometric alignment diagnostics only; it does not render eclipse shadows.
+- Scene sizes/distances and orbit rates are visualization controls; this is not a scale-accurate ephemeris.
 
 ## Controls
 
@@ -19,17 +21,20 @@ Libraries: GLFW (window and input), GLM (math), GLAD (OpenGL loader), and Dear I
 | Left mouse drag | Rotate camera |
 | Right mouse drag | Pan |
 | Scroll wheel | Zoom |
+| Click a body | Select it and follow it |
 | Space | Pause / resume |
 | + / - | Speed up / slow down |
+| V | Reverse simulation time |
 | R | Reset simulation, camera and speed |
 | 1–8 | Select Mercury through Neptune and start follow mode |
 | O | Toggle orbit paths |
 | L | Toggle lighting |
-| T | Toggle the procedural checker pattern |
+| T | Toggle surface textures |
 | F | Toggle follow-camera |
 | G | Toggle guided tour |
 | C | Toggle size-comparison view |
 | P | Toggle orthographic/perspective projection |
+| F12 | Save screenshot |
 | Esc | Quit |
 
 ## Build on Linux (Ubuntu / Debian)
@@ -40,6 +45,8 @@ Install the tools once:
 sudo apt install build-essential cmake git libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
 ```
 
+The first configure downloads GLFW, GLM, Dear ImGui, and stb_image, so it needs internet.
+
 Build and run:
 
 ```
@@ -48,7 +55,7 @@ cmake --build build -j4
 ./build/SolarExplorer3D
 ```
 
-### 2. Install Dependencies (Ubuntu)
+## Build on Windows (Visual Studio 2022)
 
 1. Install Visual Studio 2022 with the "Desktop development with C++" workload (it includes CMake), and Git.
 2. Open a "x64 Native Tools Command Prompt for VS 2022" in the project folder and run:
@@ -70,33 +77,15 @@ build\SolarExplorer3D.exe
 ## Project layout
 
 ```
-CMakeLists.txt        build setup, downloads GLFW and GLM
+CMakeLists.txt        build setup; downloads GLFW, GLM, Dear ImGui, and stb
 third_party/glad/     generated OpenGL 3.3 core loader
 assets/shaders/       GLSL shaders (copied next to the executable on build)
+assets/textures/      CC BY 4.0 Solar System Scope image textures
 include/ and src/     C++ code
-docs/TASKS.md         who owns what
 ```
 
-| File | Responsibility |
-|---|---|
-| `SPACE` | Pause / Resume simulation |
-| `+` | Increase simulation speed |
-| `-` | Decrease simulation speed |
-| `R` | Reset simulation |
-| `O` | Toggle orbital paths |
-| `L` | Toggle lighting |
-| `T` | Toggle textures |
-| `1–8` | Select a planet |
-| `F` | Toggle camera follow mode |
-| Mouse Drag | Rotate camera |
-| Mouse Wheel | Zoom in / out |
-| `ESC` | Exit application |
-
-*Final key bindings will be documented according to the implemented controls.*
-
----
-
-## 📚 Computer Graphics Concepts Demonstrated
+---|
+## Computer Graphics Concepts Demonstrated
 
 This project demonstrates the following fundamental concepts:
 
@@ -113,15 +102,15 @@ This project demonstrates the following fundamental concepts:
 11. **Double Buffering:** Providing smooth rendering.
 12. **User Interaction:** Implementing keyboard and mouse controls.
 
-## 🎯 Project Scope
+## Project Scope
 
 The simulation uses visually scaled planetary sizes and orbital distances to ensure that celestial bodies remain visible and understandable.
 
 The primary focus is demonstrating Computer Graphics concepts through an interactive educational application rather than reproducing the exact physical scale of the solar system.
 
-Advanced features may be introduced as development progresses.
+The eclipse lab presents alignment diagnostics rather than physically accurate shadow rendering.
 
-## 📖 References
+## References
 
 - [OpenGL Documentation](https://www.opengl.org/documentation/)
 - [FreeGLUT Documentation](https://freeglut.sourceforge.net/)
@@ -129,17 +118,7 @@ Advanced features may be introduced as development progresses.
 - [NASA Solar System Exploration](https://science.nasa.gov/solar-system/)
 - [Solar System Scope – Planetary Textures](https://solarsystemscope.com/textures/)
 
-External code and visual assets will be acknowledged according to their respective licenses.
-
----
-
-## 📌 Project Status
-
-**Development Status:** Planning / Initial Development
-
-This project is being developed as a group Computer Graphics mini project.
-
-Further implementation details, screenshots, and documentation will be added as development progresses.
+External code and visual assets are acknowledged according to their respective licenses.
 
 ## Troubleshooting
 

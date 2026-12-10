@@ -38,7 +38,12 @@ FetchContent_Declare(imgui
   GIT_TAG v1.91.8
   GIT_SHALLOW TRUE)
 
-FetchContent_MakeAvailable(glfw glm imgui)
+FetchContent_Declare(stb
+  GIT_REPOSITORY https://github.com/nothings/stb.git
+  GIT_TAG 6b5799bae8a1fe3792691ef4b72ae26434c3e799
+  GIT_SHALLOW FALSE)
+
+FetchContent_MakeAvailable(glfw glm imgui stb)
 
 # --- GLAD (OpenGL function loader, generated once and committed) ---
 add_library(glad STATIC third_party/glad/src/gl.c)
@@ -63,10 +68,12 @@ add_executable(SolarExplorer3D
   src/Mesh.cpp
   src/SolarSystem.cpp
   src/Comet.cpp
+  src/TextureManager.cpp
+  src/Screenshot.cpp
   src/Renderer.cpp
   src/UI.cpp)
 
-target_include_directories(SolarExplorer3D PRIVATE include)
+target_include_directories(SolarExplorer3D PRIVATE include ${stb_SOURCE_DIR})
 target_link_libraries(SolarExplorer3D PRIVATE glfw glad imgui glm::glm)
 
 # Assets are found next to the program, or in the source folder while developing.

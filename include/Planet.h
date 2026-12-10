@@ -11,6 +11,8 @@ struct Planet {
     float radius = 1.0f;       // drawn size in scene units (not to real scale)
     float orbitRadius = 0.0f;  // distance from its parent (0 for the Sun)
     float orbitSpeed = 0.0f;   // radians per simulated second
+    float eccentricity = 0.0f;
+    float orbitInclination = 0.0f;
     float spinSpeed = 0.0f;    // radians per simulated second (negative = spins backwards)
     float axialTilt = 0.0f;    // degrees
     float initialAngle = 0.0f; // radians, where on its orbit it starts
@@ -20,6 +22,9 @@ struct Planet {
     bool ring = false;         // true for Saturn's ring
     float ringInner = 0.0f;
     float ringOuter = 0.0f;
+    std::string texture;
+    std::string cloudTexture;
+    bool customColor = false;
 
     std::string description;
     float diameterKm = 0.0f;

@@ -5,12 +5,13 @@ in vec2 vUV;
 
 uniform vec3 uLightPos;
 uniform vec3 uViewPos;
+uniform sampler2D uRingTexture;
 out vec4 FragColor;
 
 void main() {
-    float bands = 0.72 + 0.28 * cos(vUV.x * 90.0);
+    vec4 ring = texture(uRingTexture, vUV);
     vec3 N = normalize(vNormal);
     vec3 L = normalize(uLightPos - vWorldPos);
     float diff = max(dot(N, L), 0.0);
-    FragColor = vec4(vec3(0.78, 0.70, 0.52) * bands * (0.35 + diff), 0.72);
+    FragColor = vec4(ring.rgb * (0.35 + diff), ring.a);
 }
