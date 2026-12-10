@@ -64,6 +64,7 @@ private:
     bool specularEnabled_ = true;
     bool cityLightsEnabled_ = true;
     bool bloomEnabled_ = true;
+    bool eclipseVisible_ = false;
 
 public:
     void setOrbitsVisible(bool visible) { orbitsVisible_ = visible; }
@@ -79,6 +80,7 @@ public:
     }
     void setCityLightsEnabled(bool enabled) { cityLightsEnabled_ = enabled; }
     void setBloomEnabled(bool enabled) { bloomEnabled_ = enabled; }
+    void setEclipseVisible(bool enabled) { eclipseVisible_ = enabled; }
 
 private:
     void resizeBloomTargets(int width, int height);

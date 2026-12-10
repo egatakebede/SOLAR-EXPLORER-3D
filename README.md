@@ -11,7 +11,7 @@ Libraries: GLFW, GLM, GLAD, Dear ImGui, and stb_image.
 - Click planets or choose them from the list; information panels and scene controls are available on launch.
 - Orbit controls include radius, eccentricity, inclination, and speed. Additional moons, asteroid belt, labels, display scaling, simulation time reversal, tour, quiz, eclipse diagnostics, and planet workshop are included.
 - F12 saves a PNG screenshot to `screenshots/`. Graphics lab provides wireframe, separate ambient/diffuse/specular controls, city lights, and bloom.
-- The planet workshop can create procedural planets, set custom surface colors, and adjust visual radius. Eclipse Lab reports approximate geometric alignment diagnostics only; it does not render eclipse shadows.
+- The planet workshop can create procedural planets, set custom surface colors, and adjust visual radius. Eclipse Lab shows solar and lunar shadow effects when bodies align, alongside approximate alignment diagnostics.
 - Scene sizes/distances and orbit rates are visualization controls; this is not a scale-accurate ephemeris.
 
 ## Controls
@@ -84,7 +84,6 @@ assets/textures/      CC BY 4.0 Solar System Scope image textures
 include/ and src/     C++ code
 ```
 
----|
 ## Computer Graphics Concepts Demonstrated
 
 This project demonstrates the following fundamental concepts:
