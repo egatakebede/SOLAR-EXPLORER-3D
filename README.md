@@ -101,7 +101,8 @@ This project demonstrates the following fundamental concepts:
 11. **Double Buffering:** Providing smooth rendering.
 12. **User Interaction:** Implementing keyboard and mouse controls.
 
-## Project Scope
+## Pro<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/c86b8ad2-1d33-48fb-b18f-8cd2ac944b95" />
+ject Scope
 
 The simulation uses visually scaled planetary sizes and orbital distances to ensure that celestial bodies remain visible and understandable.
 
