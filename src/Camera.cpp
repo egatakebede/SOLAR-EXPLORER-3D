@@ -9,7 +9,7 @@ void Camera::reset() {
     target = glm::vec3(0.0f);
     yaw = -35.0f;
     pitch = 28.0f;
-    distance = 32.0f;
+    distance = 72.0f;
 }
 
 void Camera::rotate(float dx, float dy) {

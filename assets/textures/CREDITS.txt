@@ -1,0 +1,8 @@
+Planet, Sun, Moon, Earth-cloud, and Saturn-ring texture maps:
+Solar System Scope, https://www.solarsystemscope.com/textures/
+
+Texture maps are distributed under the Creative Commons Attribution 4.0
+International license (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+The downloaded maps are included in this repository under that license.
